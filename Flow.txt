@@ -1,0 +1,49 @@
++----------------------+
+      USER (Student)  
++----------+-----------+
+           
+           v
++----------------------+
+   FRONTEND (UI)      
+  - Dashboard         
+  - Study Logger      
+  - Notes Section     
+  - Progress Charts   
+  - Task Planner      
++----------+-----------+
+           
+           v
++----------------------+
+    BACKEND (Logic)   
+  - Data Validation   
+  - Study Tracking    
+  - Discipline Engine 
+  - Goal Management   
++----------+-----------+
+           
+           v
++----------------------+
+     DATABASE         
+  - Study Hours       
+  - Notes             
+  - Tasks             
+  - Progress Logs     
++----------+-----------+
+           
+           v
++----------------------+
+     AI MODULE        
+  - Performance Analysis 
+  - Habit Detection      
+  - Study Suggestions    
+  - Discipline Feedback  
++----------+-----------+
+           
+           v
++----------------------+
+      OUTPUT          
+  - Insights          
+  - Warnings          
+  - Motivation        
+  - Progress Reports  
++----------------------+

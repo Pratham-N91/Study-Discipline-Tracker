@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>StudyCore — Nyne</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:linear-gradient(145deg,#c2dff5 0%,#d0e8f8 30%,#ddd5f0 60%,#c8dff5 100%);
+  --bg-fixed:#c8dff5;
+  --glass:rgba(255,255,255,0.52);
+  --glass-h:rgba(255,255,255,0.68);
+  --glass-d:rgba(255,255,255,0.32);
+  --glass-nav:rgba(255,255,255,0.72);
+  --bd:rgba(255,255,255,0.75);
+  --bd-inner:rgba(180,210,240,0.35);
+  --bda:rgba(140,180,230,0.55);
+  --tp:#162035;
+  --ts:#3d5a7a;
+  --tm:#7a97b5;
+  --tmm:rgba(100,140,180,0.5);
+
+  /* Iridescent accent — shifts from sky to rose */
+  --ac1:#6fb3f2;
+  --ac2:#c09fe8;
+  --ac3:#f0a8cb;
+  --ir:linear-gradient(120deg,#7ec8f5,#b8a8f0,#f0a8cb);
+  --ir2:linear-gradient(120deg,#a8d8f8,#d4bef5,#f8c8e0);
+  --ir-text:linear-gradient(120deg,#4a90d9,#8a5fd4,#d45fa0);
+
+  --ok:#4caf87;--warn:#e8934a;--err:#e06060;
+  --r1:7px;--r2:12px;--r3:18px;--r4:26px;
+  --tr:.18s ease;
+  --f:'Outfit',sans-serif;
+  --hf:'Cormorant Garamond',serif;
+  --mo:'JetBrains Mono',monospace;
+  --sh:0 8px 32px rgba(100,150,200,0.18),0 2px 8px rgba(100,150,200,0.12);
+  --sh-h:0 16px 48px rgba(100,150,200,0.28),0 4px 16px rgba(100,150,200,0.18);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--f);
+  background:var(--bg-fixed);
+  background-image:var(--bg);
+  background-attachment:fixed;
+  background-size:cover;
+  color:var(--tp);
+  font-size:14px;
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;
+}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(100,150,200,0.3);border-radius:99px}
+
+/* ── NAV ── */
+nav{
+  position:fixed;top:16px;left:50%;transform:translateX(-50%);
+  z-index:500;
+  background:var(--glass-nav);
+  backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border:1px solid var(--bd);
+  border-radius:99px;
+  display:flex;align-items:center;gap:2px;
+  padding:6px 10px;
+  box-shadow:var(--sh),inset 0 1px 0 rgba(255,255,255,0.9);
+  max-width:90vw;overflow-x:auto;
+}
+.brand{
+  font-weight:700;font-size:.92rem;margin-right:8px;padding:0 8px;
+  background:var(--ir-text);-webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;white-space:nowrap;
+}
+nav a{
+  color:var(--ts);text-decoration:none;font-size:.75rem;font-weight:500;
+  padding:5px 12px;border-radius:99px;border:1px solid transparent;
+  transition:all var(--tr);white-space:nowrap;cursor:pointer;
+}
+nav a:hover{color:var(--tp);background:rgba(255,255,255,0.6);border-color:var(--bd)}
+nav a.active{
+  color:white;
+  background:linear-gradient(120deg,#7ec8f5,#b8a8f0);
+  border-color:transparent;
+  box-shadow:0 2px 10px rgba(120,150,240,0.35);
+}
+
+/* ── HERO SECTION ── */
+#hero{
+  min-height:100vh;
+  display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;
+  padding:100px 32px 60px;
+}
+.hero-bg{
+  position:absolute;inset:0;pointer-events:none;overflow:hidden;
+}
+/* Animated iridescent ribbons */
+.ribbon{
+  position:absolute;border-radius:50%;
+  filter:blur(1px);
+  animation:ribbonFloat 8s ease-in-out infinite alternate;
+}
+.r1{
+  width:380px;height:180px;
+  background:linear-gradient(120deg,rgba(160,210,250,0.55),rgba(200,170,240,0.4),rgba(240,180,210,0.35));
+  top:15%;right:8%;
+  border-radius:60% 40% 55% 45% / 45% 55% 40% 60%;
+  animation-duration:9s;
+  box-shadow:inset 0 0 60px rgba(255,255,255,0.5),0 0 40px rgba(180,210,250,0.3);
+}
+.r2{
+  width:260px;height:130px;
+  background:linear-gradient(200deg,rgba(200,230,255,0.5),rgba(220,190,250,0.4),rgba(250,200,220,0.3));
+  bottom:20%;right:18%;
+  border-radius:40% 60% 45% 55% / 55% 45% 60% 40%;
+  animation-duration:11s;animation-delay:-3s;
+  box-shadow:inset 0 0 40px rgba(255,255,255,0.55);
+}
+.r3{
+  width:200px;height:100px;
+  background:linear-gradient(80deg,rgba(180,225,255,0.45),rgba(210,185,245,0.4));
+  top:45%;right:5%;
+  border-radius:55% 45% 60% 40% / 40% 60% 45% 55%;
+  animation-duration:7s;animation-delay:-5s;
+  box-shadow:inset 0 0 30px rgba(255,255,255,0.6);
+}
+.r4{
+  width:320px;height:140px;
+  background:linear-gradient(160deg,rgba(190,225,255,0.4),rgba(215,195,245,0.35));
+  top:5%;left:5%;
+  border-radius:45% 55% 40% 60% / 60% 40% 55% 45%;
+  animation-duration:13s;animation-delay:-2s;
+  box-shadow:inset 0 0 50px rgba(255,255,255,0.5);
+}
+@keyframes ribbonFloat{
+  0%{transform:translateY(0) rotate(-2deg) scale(1)}
+  100%{transform:translateY(-30px) rotate(4deg) scale(1.06)}
+}
+
+.hero-content{position:relative;z-index:2;text-align:left;max-width:580px}
+.hero-greeting{
+  font-size:.8rem;font-weight:600;letter-spacing:2px;text-transform:uppercase;
+  color:var(--tm);margin-bottom:12px;
+  animation:fadeUp .6s ease both;
+}
+.hero-name{
+  font-family:var(--hf);
+  font-size:clamp(3rem,8vw,5.5rem);
+  font-weight:300;
+  line-height:1.05;
+  letter-spacing:-1px;
+  color:var(--tp);
+  margin-bottom:6px;
+  animation:fadeUp .7s ease .1s both;
+}
+.hero-name em{
+  font-style:italic;
+  background:var(--ir-text);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.hero-sub{
+  font-size:1rem;color:var(--ts);font-weight:300;line-height:1.7;
+  margin-bottom:36px;max-width:420px;
+  animation:fadeUp .7s ease .2s both;
+}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;animation:fadeUp .7s ease .3s both}
+.hero-stats{
+  display:flex;gap:24px;margin-top:48px;
+  animation:fadeUp .7s ease .4s both;
+  padding-top:32px;
+  border-top:1px solid rgba(100,150,200,0.2);
+}
+.hstat .hval{font-size:1.7rem;font-weight:700;font-family:var(--mo);color:var(--tp);letter-spacing:-1px}
+.hstat .hlbl{font-size:.7rem;color:var(--tm);text-transform:uppercase;letter-spacing:.6px;margin-top:2px}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── SECTIONS ── */
+section:not(#hero){
+  padding:52px 36px;
+  border-bottom:1px solid rgba(180,210,240,0.3);
+  max-width:1300px;margin:0 auto;
+}
+section h2{
+  font-family:var(--hf);font-size:2rem;font-weight:400;
+  letter-spacing:-.3px;color:var(--tp);
+  padding-left:16px;margin-bottom:4px;
+  border-left:3px solid transparent;
+  border-image:var(--ir) 1;
+}
+.sdesc{color:var(--tm);font-size:.82rem;padding-left:20px;margin-bottom:22px}
+
+/* ── GRID ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+
+/* ── GLASS CARD ── */
+.card{
+  background:var(--glass);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border:1px solid var(--bd);
+  border-radius:var(--r3);
+  padding:20px;
+  transition:all var(--tr);
+  position:relative;overflow:hidden;
+  box-shadow:var(--sh),inset 0 1px 0 rgba(255,255,255,0.85);
+}
+.card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.95),transparent);
+}
+.card:hover{
+  background:var(--glass-h);
+  border-color:rgba(255,255,255,0.9);
+  box-shadow:var(--sh-h),inset 0 1px 0 rgba(255,255,255,0.95);
+  transform:translateY(-2px);
+}
+.card h3{
+  font-size:.7rem;font-weight:600;color:var(--tm);
+  text-transform:uppercase;letter-spacing:.8px;margin-bottom:14px;
+}
+
+/* ── STAT BADGE ── */
+.stat{
+  background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid var(--bd);border-radius:var(--r2);
+  padding:16px 14px;text-align:center;transition:all var(--tr);cursor:default;
+  box-shadow:var(--sh),inset 0 1px 0 rgba(255,255,255,0.85);
+  position:relative;overflow:hidden;
+}
+.stat::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:2px;
+  background:var(--ir);opacity:0;transition:opacity var(--tr);
+}
+.stat:hover{border-color:rgba(255,255,255,0.9);box-shadow:var(--sh-h);transform:translateY(-1px)}
+.stat:hover::after{opacity:1}
+.stat .val{font-size:1.6rem;font-weight:700;font-family:var(--mo);color:var(--tp);letter-spacing:-1px;line-height:1.2}
+.stat .lbl{font-size:.67rem;color:var(--tm);margin-top:4px;text-transform:uppercase;letter-spacing:.5px}
+
+/* ── FORMS ── */
+.fg{margin-bottom:12px}
+.fg label{display:block;font-size:.72rem;font-weight:600;color:var(--ts);margin-bottom:5px;text-transform:uppercase;letter-spacing:.4px}
+.fg input,.fg textarea,.fg select{
+  width:100%;padding:9px 12px;
+  background:rgba(255,255,255,0.6);
+  backdrop-filter:blur(8px);
+  border:1px solid rgba(180,210,240,0.55);
+  border-radius:var(--r1);
+  font-size:.84rem;font-family:var(--f);color:var(--tp);
+  transition:all var(--tr);outline:none;-webkit-appearance:none;appearance:none;
+}
+.fg input::placeholder,.fg textarea::placeholder{color:var(--tmm)}
+.fg input:focus,.fg textarea:focus,.fg select:focus{
+  border-color:rgba(110,170,230,0.6);
+  background:rgba(255,255,255,0.8);
+  box-shadow:0 0 0 3px rgba(126,200,245,0.18);
+}
+.fg textarea{resize:vertical;min-height:76px;line-height:1.55}
+.fg select{cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath fill='%237a97b5' d='M5 7L1 3h8z'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 10px center;padding-right:28px;
+}
+.fg input[type=range]{padding:0;height:5px;border-radius:99px;
+  background:rgba(180,210,240,0.4);border:1px solid rgba(180,210,240,0.5);cursor:pointer;
+}
+.fg input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;
+  border-radius:50%;background:linear-gradient(120deg,#7ec8f5,#b8a8f0);cursor:pointer;
+  box-shadow:0 2px 8px rgba(126,200,245,0.4);}
+
+/* ── BUTTONS ── */
+.btn{
+  display:inline-flex;align-items:center;gap:6px;padding:9px 20px;
+  background:linear-gradient(120deg,#7ec8f5,#b8a8f0,#f0a8cb);
+  background-size:200% 100%;background-position:0%;
+  color:#fff;border:none;border-radius:99px;
+  cursor:pointer;font-size:.8rem;font-weight:600;font-family:var(--f);
+  letter-spacing:.2px;transition:all .35s ease;white-space:nowrap;
+  box-shadow:0 4px 16px rgba(120,170,240,0.3);
+}
+.btn:hover{background-position:100%;transform:translateY(-1px);box-shadow:0 6px 20px rgba(120,170,240,0.45)}
+.btn:active{transform:translateY(0)}
+.btn.sec{
+  background:rgba(255,255,255,0.65);color:var(--ts);
+  border:1px solid var(--bd);
+  box-shadow:var(--sh);
+  backdrop-filter:blur(8px);
+}
+.btn.sec:hover{background:rgba(255,255,255,0.85);color:var(--tp);border-color:rgba(255,255,255,0.9);box-shadow:var(--sh-h)}
+.btn.danger{
+  background:rgba(224,96,96,0.1);color:var(--err);
+  border:1px solid rgba(224,96,96,0.2);
+  padding:3px 8px;font-size:.7rem;border-radius:var(--r1);box-shadow:none;
+}
+.btn.danger:hover{background:rgba(224,96,96,0.2);transform:none;box-shadow:none}
+
+/* ── TABLE ── */
+table{width:100%;border-collapse:collapse;font-size:.82rem}
+thead tr{border-bottom:1px solid rgba(160,200,230,0.3)}
+th{background:transparent;color:var(--tm);font-weight:600;text-transform:uppercase;
+  font-size:.68rem;letter-spacing:.7px;padding:8px 12px;text-align:left;white-space:nowrap}
+td{border:none;border-bottom:1px solid rgba(160,200,230,0.15);padding:10px 12px;color:var(--ts);vertical-align:middle}
+tbody tr{transition:background var(--tr)}
+tbody tr:hover{background:rgba(255,255,255,0.4)}
+tbody tr:last-child td{border-bottom:none}
+td input[type=checkbox]{width:15px;height:15px;accent-color:#7ec8f5;cursor:pointer}
+
+/* ── PROGRESS ── */
+.prog-wrap{background:rgba(180,210,240,0.3);border-radius:99px;height:5px;overflow:hidden;border:1px solid rgba(180,210,240,0.4)}
+.prog-fill{height:100%;border-radius:99px;background:var(--ir);transition:width .5s ease}
+
+/* ── TAGS ── */
+.tag-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{border:1px solid rgba(180,210,240,0.5);padding:3px 10px;border-radius:99px;
+  font-size:.72rem;font-weight:500;color:var(--ts);cursor:pointer;
+  transition:all var(--tr);background:rgba(255,255,255,0.5);backdrop-filter:blur(4px)}
+.tag:hover,.tag.on{
+  border-color:transparent;color:white;
+  background:linear-gradient(120deg,#7ec8f5,#b8a8f0);
+  box-shadow:0 2px 8px rgba(120,170,240,0.3);
+}
+
+/* ── AI STRIP ── */
+.ai-strip{
+  background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid var(--bd);border-left:3px solid transparent;
+  border-image:linear-gradient(180deg,#7ec8f5,#b8a8f0,#f0a8cb) 1 0 1 1;
+  border-radius:0 var(--r2) var(--r2) 0;
+  padding:13px 18px;margin-bottom:11px;transition:all var(--tr);
+  box-shadow:var(--sh);
+}
+.ai-strip:hover{background:var(--glass-h);box-shadow:var(--sh-h)}
+.ai-strip .atag{display:inline-flex;font-size:.65rem;font-weight:700;text-transform:uppercase;
+  letter-spacing:.8px;background:linear-gradient(120deg,#7ec8f5,#b8a8f0);color:white;
+  padding:2px 9px;border-radius:99px;margin-bottom:8px;box-shadow:0 2px 8px rgba(120,170,240,0.3)}
+.ai-strip p{font-size:.84rem;color:var(--ts);line-height:1.6}
+.ai-strip p strong{color:var(--tp)}
+
+/* ── WEEK GRID ── */
+.week-row{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-bottom:22px}
+.day-cell{
+  background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border:1px solid var(--bd);border-radius:var(--r2);
+  padding:10px 8px;text-align:center;transition:all var(--tr);
+  box-shadow:var(--sh),inset 0 1px 0 rgba(255,255,255,0.8);
+}
+.day-cell.today{
+  border-color:rgba(126,200,245,0.5);
+  background:rgba(180,220,255,0.45);
+  box-shadow:var(--sh),0 0 0 2px rgba(126,200,245,0.25),inset 0 1px 0 rgba(255,255,255,0.85);
+}
+.day-cell:hover{border-color:rgba(255,255,255,0.9);background:var(--glass-h)}
+.day-cell .dn{font-size:.61rem;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--tm);margin-bottom:6px}
+.day-cell .dc{font-size:.72rem;color:var(--ts);line-height:1.6}
+
+/* ── NOTE ITEM ── */
+.note-item{
+  background:rgba(255,255,255,0.45);backdrop-filter:blur(10px);
+  border:1px solid var(--bd);border-radius:var(--r2);
+  padding:13px;margin-bottom:9px;transition:all var(--tr);cursor:pointer;
+  box-shadow:var(--sh),inset 0 1px 0 rgba(255,255,255,0.85);
+}
+.note-item:hover{background:var(--glass-h);border-color:rgba(255,255,255,0.9);box-shadow:var(--sh-h)}
+.note-item strong{color:var(--tp);font-size:.86rem}
+.note-item .nmeta{font-size:.73rem;color:var(--tm);margin-top:3px}
+
+/* ── WARN ── */
+.warn-strip{
+  border:1px solid rgba(232,147,74,0.3);border-left:3px solid var(--warn);
+  border-radius:0 var(--r2) var(--r2) 0;
+  padding:11px 15px;background:rgba(232,147,74,0.08);
+  margin-bottom:10px;font-size:.82rem;color:#b06030;
+  box-shadow:var(--sh);
+}
+.warn-strip strong{color:var(--warn)}
+
+/* ── MOTIVATION ── */
+.motive{
+  border:1px solid var(--bd);border-radius:var(--r4);padding:32px;
+  text-align:center;
+  background:linear-gradient(135deg,rgba(255,255,255,0.55),rgba(200,220,250,0.35));
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  margin-top:22px;position:relative;overflow:hidden;
+  box-shadow:var(--sh-h),inset 0 1px 0 rgba(255,255,255,0.95);
+}
+.motive::before{content:'';position:absolute;top:-50px;right:-50px;width:200px;height:200px;
+  background:radial-gradient(circle,rgba(200,180,245,0.25) 0%,transparent 70%);border-radius:50%}
+.motive .eye{font-size:.67rem;letter-spacing:2px;text-transform:uppercase;color:var(--tm);margin-bottom:10px}
+.motive q{font-family:var(--hf);font-size:1.3rem;color:var(--tp);line-height:1.5;font-style:italic;display:block;margin-bottom:10px}
+.motive .streak{font-size:.85rem;font-weight:600;
+  background:var(--ir-text);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:24px;right:24px;
+  background:rgba(255,255,255,0.85);backdrop-filter:blur(20px);
+  border:1px solid var(--bd);border-left:3px solid transparent;
+  border-left-color:var(--ok);border-radius:var(--r2);
+  padding:11px 18px;font-size:.82rem;color:var(--tp);
+  z-index:999;transform:translateX(120%);transition:transform .3s ease;
+  box-shadow:var(--sh-h);
+}
+.toast.show{transform:translateX(0)}
+
+/* ── EMPTY ── */
+.empty{text-align:center;padding:24px;color:var(--tm);font-size:.8rem}
+.empty span{display:block;font-size:1.6rem;margin-bottom:5px;opacity:.5}
+
+/* ── SEARCH ── */
+.search-wrap{position:relative;margin-bottom:12px}
+.search-wrap input{padding-left:32px}
+.search-wrap::before{content:'⌕';position:absolute;left:10px;top:50%;transform:translateY(-50%);
+  color:var(--tm);font-size:1rem;pointer-events:none}
+
+/* ── TASK DONE ── */
+.task-done td{text-decoration:line-through;color:var(--tm);opacity:.5}
+
+/* ── DIVIDER ── */
+.ir-line{height:1px;background:var(--ir);opacity:.3;margin:24px 0;border:none}
+
+/* ── CANVAS ── */
+canvas{max-height:200px}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){.g3{grid-template-columns:1fr 1fr}.g4{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){
+  section:not(#hero){padding:32px 16px}
+  nav{top:10px;padding:5px 8px}
+  nav a{font-size:.7rem;padding:4px 8px}
+  .g2,.g3,.g4{grid-template-columns:1fr}
+  .week-row{grid-template-columns:repeat(2,1fr)}
+  .hero-name{font-size:3rem}
+  .hero-stats{gap:16px}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ FLOATING NAV ══ -->
+<nav id="mainNav">
+  <span class="brand">✦ StudyCore</span>
+  <a href="#hero" onclick="setActive(this)">Home</a>
+  <a href="#study-logger" onclick="setActive(this)">Study Log</a>
+  <a href="#notes" onclick="setActive(this)">Notes</a>
+  <a href="#progress" onclick="setActive(this)">Progress</a>
+  <a href="#tasks" onclick="setActive(this)">Tasks</a>
+  <a href="#workout" onclick="setActive(this)">Workout</a>
+  <a href="#food" onclick="setActive(this)">Food Log</a>
+  <a href="#ai-insights" onclick="setActive(this)">AI Insights</a>
+</nav>
+
+<div id="toast" class="toast"></div>
+
+<!-- ══ HERO ══ -->
+<section id="hero">
+  <div class="hero-bg">
+    <div class="ribbon r4"></div>
+    <div class="ribbon r1"></div>
+    <div class="ribbon r3"></div>
+    <div class="ribbon r2"></div>
+  </div>
+  <div class="hero-content">
+    <p class="hero-greeting">Welcome back</p>
+    <h1 class="hero-name">Hello, <em>Nyne</em></h1>
+    <p class="hero-sub">Every great journey begins with a single step.<br/>Track your progress. Stay consistent. Win.</p>
+    <div class="hero-actions">
+      <button class="btn" onclick="document.getElementById('study-logger').scrollIntoView({behavior:'smooth'})">+ Log Study Session</button>
+      <button class="btn sec" onclick="document.getElementById('dashboard').scrollIntoView({behavior:'smooth'})">View Dashboard →</button>
+    </div>
+    <div class="hero-stats">
+      <div class="hstat"><div class="hval" id="hero-sessions">0</div><div class="hlbl">Sessions</div></div>
+      <div class="hstat"><div class="hval" id="hero-streak">0 🔥</div><div class="hlbl">Day Streak</div></div>
+      <div class="hstat"><div class="hval" id="hero-tasks">0%</div><div class="hlbl">Task Rate</div></div>
+      <div class="hstat"><div class="hval" id="hero-notes">0</div><div class="hlbl">Notes</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 1. DASHBOARD ══ -->
+<section id="dashboard">
+  <h2>Dashboard</h2>
+  <p class="sdesc">Your daily command center — real-time overview of study, health, and discipline.</p>
+  <div class="g4" style="margin-bottom:18px">
+    <div class="stat"><div class="val" id="d-hours">0h</div><div class="lbl">Study Hours Today</div></div>
+    <div class="stat"><div class="val" id="d-tasks">0/0</div><div class="lbl">Tasks Done</div></div>
+    <div class="stat"><div class="val" id="d-streak">🔥 0</div><div class="lbl">Day Streak</div></div>
+    <div class="stat"><div class="val" id="d-sessions">0</div><div class="lbl">Total Sessions</div></div>
+  </div>
+  <div class="g3" style="margin-bottom:18px">
+    <div class="card"><h3>📈 Weekly Study Trend</h3><canvas id="dashChart"></canvas></div>
+    <div class="card">
+      <h3>🎯 Active Goals</h3>
+      <div class="fg"><input type="text" id="goalInput" placeholder="Type a goal and press Enter…"/></div>
+      <ul id="goalList" style="list-style:none;display:flex;flex-direction:column;gap:6px"></ul>
+    </div>
+    <div class="card">
+      <h3>📋 Recent Activity</h3>
+      <div id="recentActivity" style="display:flex;flex-direction:column;gap:7px;font-size:.82rem"></div>
+    </div>
+  </div>
+  <div>
+    <p style="font-size:.68rem;text-transform:uppercase;letter-spacing:.8px;color:var(--tm);margin-bottom:10px">⚡ Quick Actions</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn" onclick="document.getElementById('study-logger').scrollIntoView({behavior:'smooth'})">+ Log Study Session</button>
+      <button class="btn sec" onclick="document.getElementById('tasks').scrollIntoView({behavior:'smooth'})">+ Add Task</button>
+      <button class="btn sec" onclick="document.getElementById('workout').scrollIntoView({behavior:'smooth'})">+ Log Workout</button>
+      <button class="btn sec" onclick="document.getElementById('food').scrollIntoView({behavior:'smooth'})">+ Log Meal</button>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 2. STUDY LOGGER ══ -->
+<section id="study-logger">
+  <h2>Study Logger</h2>
+  <p class="sdesc">Track every session — subject, duration, mode, and quality.</p>
+  <div class="g2">
+    <div class="card">
+      <h3>Log New Session</h3>
+      <div class="fg"><label>Subject / Topic</label><input type="text" id="s-subject" placeholder="e.g. Mathematics — Integration"/></div>
+      <div class="fg"><label>Date</label><input type="date" id="s-date"/></div>
+      <div class="g2" style="gap:10px">
+        <div class="fg"><label>Start Time</label><input type="time" id="s-start"/></div>
+        <div class="fg"><label>End Time</label><input type="time" id="s-end"/></div>
+      </div>
+      <div class="fg"><label>Study Mode</label>
+        <select id="s-mode"><option>Deep Focus</option><option>Active Recall</option><option>Revision</option><option>Problem Solving</option><option>Reading</option></select>
+      </div>
+      <div class="fg">
+        <label>Self Rating — <span id="s-ratingLabel">3</span> / 5</label>
+        <input type="range" id="s-rating" min="1" max="5" step="1" value="3" oninput="document.getElementById('s-ratingLabel').textContent=this.value"/>
+      </div>
+      <div class="fg"><label>Notes</label><textarea id="s-notes" placeholder="Briefly note what you studied…"></textarea></div>
+      <button class="btn" onclick="addSession()">Save Session</button>
+    </div>
+    <div class="card">
+      <h3>Recent Sessions</h3>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Date</th><th>Subject</th><th>Duration</th><th>Mode</th><th>Rating</th><th></th></tr></thead>
+          <tbody id="sessionTable"><tr><td colspan="6" class="empty"><span>📚</span>No sessions yet</td></tr></tbody>
+        </table>
+      </div>
+      <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:.75rem;color:var(--tm)" id="sessionCount">0 sessions total</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 3. NOTES ══ -->
+<section id="notes">
+  <h2>Notes</h2>
+  <p class="sdesc">Capture, organize, and search your study notes by subject and topic.</p>
+  <div class="g2">
+    <div class="card">
+      <h3>New Note</h3>
+      <div class="fg"><label>Title</label><input type="text" id="n-title" placeholder="e.g. Newton's Laws Summary"/></div>
+      <div class="fg"><label>Subject</label>
+        <select id="n-subject"><option>Physics</option><option>Chemistry</option><option>Mathematics</option><option>Biology</option><option>English</option><option>Other</option></select>
+      </div>
+      <div class="fg"><label>Tags (comma separated)</label><input type="text" id="n-tags" placeholder="revision, formula, important"/></div>
+      <div class="fg"><label>Content</label><textarea id="n-content" style="min-height:150px" placeholder="Write your notes here…"></textarea></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn" onclick="addNote()">Save Note</button>
+        <button class="btn sec" onclick="clearNoteForm()">Clear</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Saved Notes</h3>
+      <div class="search-wrap"><input type="text" id="noteSearch" placeholder="Search notes…" oninput="renderNotes()"/></div>
+      <div class="tag-row" id="noteFilters" style="margin-bottom:13px">
+        <span class="tag on" onclick="filterNotes('All',this)">All</span>
+        <span class="tag" onclick="filterNotes('Physics',this)">Physics</span>
+        <span class="tag" onclick="filterNotes('Chemistry',this)">Chemistry</span>
+        <span class="tag" onclick="filterNotes('Mathematics',this)">Maths</span>
+        <span class="tag" onclick="filterNotes('Biology',this)">Biology</span>
+        <span class="tag" onclick="filterNotes('Other',this)">Other</span>
+      </div>
+      <div id="notesList"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 4. PROGRESS ══ -->
+<section id="progress">
+  <h2>Progress</h2>
+  <p class="sdesc">Visualize your study hours, subject breakdown, and goal completion over time.</p>
+  <div class="g2" style="margin-bottom:16px">
+    <div class="card"><h3>Weekly Study Hours</h3><canvas id="weekChart"></canvas></div>
+    <div class="card"><h3>Subject Distribution</h3><canvas id="subjectChart"></canvas></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <h3>Monthly Goal Progress</h3>
+      <div id="progressBars" style="display:flex;flex-direction:column;gap:12px"></div>
+    </div>
+    <div class="card">
+      <h3>All-Time Stats</h3>
+      <div class="g2" style="gap:10px" id="allTimeStats"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 5. TASKS ══ -->
+<section id="tasks">
+  <h2>Task Planner</h2>
+  <p class="sdesc">Plan, prioritize, and track your study tasks, assignments, and goals.</p>
+  <div class="g2">
+    <div class="card">
+      <h3>Add New Task</h3>
+      <div class="fg"><label>Task Title</label><input type="text" id="t-title" placeholder="e.g. Complete Mock Test 3"/></div>
+      <div class="fg"><label>Category</label>
+        <select id="t-cat"><option>Study</option><option>Assignment</option><option>Exam Prep</option><option>Personal</option><option>Health</option></select>
+      </div>
+      <div class="g2" style="gap:10px">
+        <div class="fg"><label>Due Date</label><input type="date" id="t-due"/></div>
+        <div class="fg"><label>Priority</label>
+          <select id="t-pri"><option value="high">🔴 High</option><option value="med">🟡 Medium</option><option value="low">🟢 Low</option></select>
+        </div>
+      </div>
+      <div class="fg"><label>Notes</label><textarea id="t-notes" placeholder="Any details…"></textarea></div>
+      <button class="btn" onclick="addTask()">Add Task</button>
+    </div>
+    <div class="card">
+      <h3>Task Board</h3>
+      <div class="tag-row" id="taskFilters" style="margin-bottom:13px">
+        <span class="tag on" onclick="filterTasks('all',this)">All</span>
+        <span class="tag" onclick="filterTasks('today',this)">Today</span>
+        <span class="tag" onclick="filterTasks('pending',this)">Pending</span>
+        <span class="tag" onclick="filterTasks('done',this)">Completed</span>
+      </div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Task</th><th>Category</th><th>Due</th><th>Priority</th><th>Done</th><th></th></tr></thead>
+          <tbody id="taskTable"><tr><td colspan="6" class="empty"><span>✅</span>No tasks yet</td></tr></tbody>
+        </table>
+      </div>
+      <div style="margin-top:12px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+          <span style="font-size:.75rem;color:var(--tm)" id="taskProgress">0 / 0 completed</span>
+          <span style="font-size:.75rem;font-weight:600;background:var(--ir-text);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text" id="taskPct">0%</span>
+        </div>
+        <div class="prog-wrap"><div class="prog-fill" id="taskBar" style="width:0%"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 6. WORKOUT ══ -->
+<section id="workout">
+  <h2>Workout Log</h2>
+  <p class="sdesc">Track your physical activity — exercises, duration, and intensity.</p>
+  <div class="week-row" id="workoutWeek"></div>
+  <div class="g2">
+    <div class="card">
+      <h3>Log Workout</h3>
+      <div class="fg"><label>Day</label>
+        <select id="w-day"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select>
+      </div>
+      <div class="fg"><label>Activity Type</label>
+        <select id="w-type"><option>Cardio</option><option>Strength Training</option><option>Yoga / Stretching</option><option>Sports</option><option>Walk / Run</option><option>Other</option></select>
+      </div>
+      <div class="fg"><label>Exercises / Details</label><textarea id="w-details" placeholder="e.g. Push-ups 3×20, Squats 3×15…"></textarea></div>
+      <div class="g2" style="gap:10px">
+        <div class="fg"><label>Duration (mins)</label><input type="number" id="w-dur" placeholder="45" min="1"/></div>
+        <div class="fg"><label>Intensity</label>
+          <select id="w-int"><option>Low</option><option>Medium</option><option>High</option></select>
+        </div>
+      </div>
+      <div class="fg"><label>How did you feel?</label>
+        <select id="w-feel"><option>💪 Great</option><option>😐 Okay</option><option>😓 Tired</option><option>🤕 Sore</option></select>
+      </div>
+      <button class="btn" onclick="addWorkout()">Save Workout</button>
+    </div>
+    <div class="card">
+      <h3>This Week's Stats</h3>
+      <div class="g2" style="gap:10px;margin-bottom:16px">
+        <div class="stat"><div class="val" id="w-days">0</div><div class="lbl">Active Days</div></div>
+        <div class="stat"><div class="val" id="w-time">0m</div><div class="lbl">Total Time</div></div>
+        <div class="stat"><div class="val" id="w-sessions">0</div><div class="lbl">Sessions</div></div>
+        <div class="stat"><div class="val" id="w-cal">0</div><div class="lbl">Est. Calories</div></div>
+      </div>
+      <h3>Recent Workouts</h3>
+      <div id="workoutLog" style="display:flex;flex-direction:column;gap:7px;font-size:.82rem;max-height:180px;overflow-y:auto"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 7. FOOD LOG ══ -->
+<section id="food">
+  <h2>Food Log</h2>
+  <p class="sdesc">Log your meals, track nutrition, and maintain healthy habits alongside studies.</p>
+  <div class="week-row" id="foodWeek"></div>
+  <div class="g2">
+    <div class="card">
+      <h3>Log a Meal</h3>
+      <div class="g2" style="gap:10px">
+        <div class="fg"><label>Day</label>
+          <select id="f-day"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select>
+        </div>
+        <div class="fg"><label>Meal Type</label>
+          <select id="f-type"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option></select>
+        </div>
+      </div>
+      <div class="fg"><label>What did you eat?</label><textarea id="f-food" placeholder="e.g. Oats with banana and milk…"></textarea></div>
+      <div class="g2" style="gap:10px">
+        <div class="fg"><label>Calories (approx)</label><input type="number" id="f-cal" placeholder="350" min="0"/></div>
+        <div class="fg"><label>Water (glasses)</label><input type="number" id="f-water" placeholder="2" min="0" max="20"/></div>
+      </div>
+      <div class="fg"><label>Mood after eating</label>
+        <select id="f-mood"><option>😊 Energetic</option><option>😐 Normal</option><option>😴 Sluggish</option><option>🤢 Unwell</option></select>
+      </div>
+      <button class="btn" onclick="addMeal()">Save Meal</button>
+    </div>
+    <div class="card">
+      <h3>Weekly Nutrition Overview</h3>
+      <div class="g2" style="gap:10px;margin-bottom:16px">
+        <div class="stat"><div class="val" id="f-totalcal">0</div><div class="lbl">Total Calories</div></div>
+        <div class="stat"><div class="val" id="f-avgcal">0</div><div class="lbl">Daily Avg Cal</div></div>
+        <div class="stat"><div class="val" id="f-totalwater">0</div><div class="lbl">Glasses of Water</div></div>
+        <div class="stat"><div class="val" id="f-meals">0</div><div class="lbl">Meals Logged</div></div>
+      </div>
+      <h3>Logged Meals</h3>
+      <div id="mealLog" style="display:flex;flex-direction:column;gap:7px;font-size:.82rem;max-height:180px;overflow-y:auto"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 8. AI INSIGHTS ══ -->
+<section id="ai-insights">
+  <h2>AI Insights</h2>
+  <p class="sdesc">AI analysis of your study, workout, food, and discipline — weekly report + actionable feedback.</p>
+  <div class="tag-row" style="margin-bottom:18px">
+    <span class="tag on">📚 Study Analysis</span>
+    <span class="tag">💪 Workout Feedback</span>
+    <span class="tag">🥗 Food Habits</span>
+    <span class="tag">🎯 Discipline</span>
+  </div>
+  <div id="aiInsights" style="margin-bottom:22px"></div>
+  <div class="g3" style="margin-bottom:18px">
+    <div class="card">
+      <h3>📚 Study Report</h3>
+      <canvas id="radarChart"></canvas>
+      <p id="studyReportSub" style="font-size:.74rem;color:var(--tm);margin-top:10px"></p>
+    </div>
+    <div class="card">
+      <h3>💪 Fitness Summary</h3>
+      <div id="fitSummary" style="font-size:.82rem;color:var(--ts);display:flex;flex-direction:column;gap:7px"></div>
+    </div>
+    <div class="card">
+      <h3>🥦 Food Summary</h3>
+      <div id="foodSummary" style="font-size:.82rem;color:var(--ts);display:flex;flex-direction:column;gap:7px"></div>
+    </div>
+  </div>
+  <div class="motive">
+    <p class="eye">Today's Message</p>
+    <q id="quoteText">Discipline is choosing between what you want now and what you want most.</q>
+    <p class="streak" id="streakMsg">Keep going. Every session counts. ✦</p>
+  </div>
+  <div style="margin-top:18px">
+    <p style="font-size:.68rem;text-transform:uppercase;letter-spacing:.8px;color:var(--tm);margin-bottom:10px">⚠️ Smart Warnings</p>
+    <div id="warnings"></div>
+  </div>
+</section>
+
+<footer style="background:rgba(255,255,255,0.45);backdrop-filter:blur(16px);border-top:1px solid var(--bd);text-align:center;padding:28px 20px;font-size:.78rem;color:var(--tm)">
+  <span style="display:block;font-weight:700;font-family:var(--hf);font-size:1.1rem;color:var(--tp);margin-bottom:4px">✦ StudyCore</span>
+  Built for students who take their growth seriously.
+  <span style="display:block;margin-top:8px;font-family:var(--mo);font-size:.65rem;color:var(--tmm)">© 2025 StudyCore v2.0</span>
+</footer>
+
+<script>
+const DB={get:k=>JSON.parse(localStorage.getItem(k)||'[]'),set:(k,v)=>localStorage.setItem(k,JSON.stringify(v))};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const today=()=>new Date().toISOString().slice(0,10);
+const DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const quotes=[
+  "Discipline is choosing between what you want now and what you want most.",
+  "Small daily improvements lead to staggering long-term results.",
+  "You don't rise to the level of your goals. You fall to the level of your systems.",
+  "The pain of discipline is far less than the pain of regret.",
+  "Success is the sum of small efforts repeated day in and day out."
+];
+
+function toast(msg,ok=true){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.style.borderLeftColor=ok?'var(--ok)':'var(--err)';
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+function setActive(el){
+  document.querySelectorAll('nav a').forEach(a=>a.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function calcStreak(sessions){
+  const dates=[...new Set(sessions.map(s=>s.date))].sort().reverse();
+  if(!dates.length)return 0;
+  let streak=0,d=new Date();
+  for(let i=0;i<60;i++){
+    const ds=d.toISOString().slice(0,10);
+    if(dates.includes(ds))streak++;
+    else if(i>0)break;
+    d.setDate(d.getDate()-1);
+  }
+  return streak;
+}
+
+/* ── HERO STATS ── */
+function updateHero(){
+  const sessions=DB.get('sc_sessions');
+  const tasks=DB.get('sc_tasks');
+  const notes=DB.get('sc_notes');
+  const done=tasks.filter(t=>t.done).length;
+  const pct=tasks.length?Math.round(done/tasks.length*100):0;
+  document.getElementById('hero-sessions').textContent=sessions.length;
+  document.getElementById('hero-streak').textContent=calcStreak(sessions)+'🔥';
+  document.getElementById('hero-tasks').textContent=pct+'%';
+  document.getElementById('hero-notes').textContent=notes.length;
+}
+
+/* ── DASHBOARD ── */
+let dashChartInst;
+function updateDashboard(){
+  const sessions=DB.get('sc_sessions');
+  const tasks=DB.get('sc_tasks');
+  const todaySessions=sessions.filter(s=>s.date===today());
+  const todayMins=todaySessions.reduce((a,s)=>a+(s.duration||0),0);
+  document.getElementById('d-hours').textContent=todayMins>=60?`${Math.floor(todayMins/60)}h ${todayMins%60}m`:`${todayMins}m`;
+  const done=tasks.filter(t=>t.done).length;
+  document.getElementById('d-tasks').textContent=`${done}/${tasks.length}`;
+  document.getElementById('d-streak').textContent=`🔥 ${calcStreak(sessions)}`;
+  document.getElementById('d-sessions').textContent=sessions.length;
+  const ra=document.getElementById('recentActivity');
+  const all=[...sessions.slice(0,3).map(s=>({text:`📖 ${s.subject} · ${s.mode}`,time:s.date})),
+             ...tasks.filter(t=>t.done).slice(0,2).map(t=>({text:`✅ ${t.title}`,time:t.due||''}))];
+  ra.innerHTML=all.length?all.map(a=>`<div style="padding:7px 10px;background:rgba(255,255,255,0.5);border-radius:var(--r1);border:1px solid var(--bd);backdrop-filter:blur(8px)">
+    <span style="background:var(--ir-text);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">●</span> ${a.text}
+    <span style="float:right;color:var(--tm);font-size:.7rem">${a.time}</span></div>`).join('')
+    :'<div class="empty"><span>📋</span>No activity yet</div>';
+  renderDashChart(sessions);
+}
+
+function renderDashChart(sessions){
+  const dayNames=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const data=Array(7).fill(0);const labels=[];
+  for(let i=6;i>=0;i--){
+    const d=new Date();d.setDate(d.getDate()-i);
+    labels.push(dayNames[d.getDay()]);
+    const ds=d.toISOString().slice(0,10);
+    const mins=sessions.filter(s=>s.date===ds).reduce((a,s)=>a+(s.duration||0),0);
+    data[6-i]=+(mins/60).toFixed(1);
+  }
+  const ctx=document.getElementById('dashChart').getContext('2d');
+  if(dashChartInst)dashChartInst.destroy();
+  const grad=ctx.createLinearGradient(0,0,200,0);
+  grad.addColorStop(0,'rgba(126,200,245,0.7)');
+  grad.addColorStop(.5,'rgba(184,168,240,0.7)');
+  grad.addColorStop(1,'rgba(240,168,203,0.7)');
+  dashChartInst=new Chart(ctx,{type:'bar',data:{labels,datasets:[{data,backgroundColor:grad,borderRadius:5,borderWidth:0}]},
+    options:{plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#7a97b5'},grid:{display:false}},
+      y:{ticks:{color:'#7a97b5',callback:v=>v+'h'},grid:{color:'rgba(100,150,200,0.1)'}}},responsive:true}});
+}
+
+/* ── GOALS ── */
+function renderGoals(){
+  const goals=DB.get('sc_goals');
+  const ul=document.getElementById('goalList');
+  ul.innerHTML=goals.map(g=>`<li style="font-size:.82rem;color:var(--ts);padding:6px 10px;
+    background:rgba(255,255,255,0.5);border:1px solid var(--bd);border-radius:var(--r1);
+    display:flex;align-items:center;justify-content:space-between;gap:8px;backdrop-filter:blur(8px)">
+    <span style="background:var(--ir-text);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;flex-shrink:0">→</span>
+    <span style="flex:1">${g.text}</span>
+    <button class="btn danger" onclick="deleteGoal('${g.id}')">✕</button>
+  </li>`).join('')||'<li style="color:var(--tm);font-size:.8rem;padding:6px">No goals yet. Add one above!</li>';
+}
+document.getElementById('goalInput').addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&e.target.value.trim()){
+    const goals=DB.get('sc_goals');
+    goals.push({id:uid(),text:e.target.value.trim()});
+    DB.set('sc_goals',goals);e.target.value='';
+    renderGoals();toast('Goal added!');
+  }
+});
+function deleteGoal(id){DB.set('sc_goals',DB.get('sc_goals').filter(g=>g.id!==id));renderGoals()}
+
+/* ── SESSIONS ── */
+function calcDuration(start,end){
+  if(!start||!end)return 0;
+  const[sh,sm]=start.split(':').map(Number);
+  const[eh,em]=end.split(':').map(Number);
+  return Math.max(0,(eh*60+em)-(sh*60+sm));
+}
+function addSession(){
+  const subject=document.getElementById('s-subject').value.trim();
+  if(!subject){toast('Please enter a subject!',false);return}
+  const date=document.getElementById('s-date').value||today();
+  const start=document.getElementById('s-start').value;
+  const end=document.getElementById('s-end').value;
+  const duration=calcDuration(start,end);
+  const session={id:uid(),subject,date,start,end,duration,
+    mode:document.getElementById('s-mode').value,
+    rating:+document.getElementById('s-rating').value,
+    notes:document.getElementById('s-notes').value.trim()};
+  const sessions=DB.get('sc_sessions');sessions.unshift(session);DB.set('sc_sessions',sessions);
+  ['s-subject','s-notes'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('s-rating').value=3;document.getElementById('s-ratingLabel').textContent=3;
+  renderSessions();updateDashboard();updateProgress();updateAI();updateHero();
+  toast(`Session saved! ${duration?duration+'m logged':''}`);
+}
+function renderSessions(){
+  const sessions=DB.get('sc_sessions');
+  document.getElementById('sessionCount').textContent=`${sessions.length} session${sessions.length!==1?'s':''} total`;
+  const tb=document.getElementById('sessionTable');
+  if(!sessions.length){tb.innerHTML='<tr><td colspan="6" class="empty"><span>📚</span>No sessions yet</td></tr>';return}
+  tb.innerHTML=sessions.map(s=>{
+    const dur=s.duration?(s.duration>=60?`${Math.floor(s.duration/60)}h ${s.duration%60}m`:`${s.duration}m`):'—';
+    return`<tr>
+      <td style="white-space:nowrap;font-size:.78rem">${s.date}</td>
+      <td style="font-weight:500;color:var(--tp)">${s.subject}</td>
+      <td style="font-family:var(--mo);font-size:.78rem">${dur}</td>
+      <td><span style="font-size:.7rem;background:linear-gradient(120deg,#7ec8f5,#b8a8f0);color:white;padding:2px 8px;border-radius:99px">${s.mode}</span></td>
+      <td style="color:#b8a8f0">${'★'.repeat(s.rating)+'☆'.repeat(5-s.rating)}</td>
+      <td><button class="btn danger" onclick="deleteSession('${s.id}')">✕</button></td>
+    </tr>`;
+  }).join('');
+}
+function deleteSession(id){
+  DB.set('sc_sessions',DB.get('sc_sessions').filter(s=>s.id!==id));
+  renderSessions();updateDashboard();updateProgress();updateAI();updateHero();toast('Session deleted');
+}
+
+/* ── NOTES ── */
+let noteFilter='All';
+function addNote(){
+  const title=document.getElementById('n-title').value.trim();
+  const content=document.getElementById('n-content').value.trim();
+  if(!title||!content){toast('Please enter title and content!',false);return}
+  const note={id:uid(),title,subject:document.getElementById('n-subject').value,
+    tags:document.getElementById('n-tags').value.split(',').map(t=>t.trim()).filter(Boolean),
+    content,date:today()};
+  const notes=DB.get('sc_notes');notes.unshift(note);DB.set('sc_notes',notes);
+  clearNoteForm();renderNotes();updateHero();toast('Note saved!');
+}
+function clearNoteForm(){['n-title','n-tags','n-content'].forEach(id=>document.getElementById(id).value='')}
+function filterNotes(f,el){
+  noteFilter=f;
+  document.querySelectorAll('#noteFilters .tag').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');renderNotes();
+}
+function renderNotes(){
+  const q=document.getElementById('noteSearch').value.toLowerCase();
+  let notes=DB.get('sc_notes');
+  if(noteFilter!=='All')notes=notes.filter(n=>n.subject===noteFilter);
+  if(q)notes=notes.filter(n=>n.title.toLowerCase().includes(q)||n.content.toLowerCase().includes(q));
+  const el=document.getElementById('notesList');
+  if(!notes.length){el.innerHTML='<div class="empty"><span>📝</span>No notes found</div>';return}
+  el.innerHTML=notes.map(n=>`
+    <div class="note-item">
+      <div style="display:flex;justify-content:space-between;align-items:start;gap:8px">
+        <strong>${n.title}</strong>
+        <div style="display:flex;gap:6px;flex-shrink:0">
+          <span style="font-size:.7rem;color:var(--tm)">${n.date}</span>
+          <button class="btn danger" onclick="deleteNote('${n.id}')">✕</button>
+        </div>
+      </div>
+      <p class="nmeta">${n.subject} · ${Math.ceil(n.content.split(' ').length/200)} min read</p>
+      <div class="tag-row">${n.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+      <p style="font-size:.77rem;color:var(--tm);margin-top:7px;line-height:1.5">${n.content.slice(0,120)}${n.content.length>120?'…':''}</p>
+    </div>`).join('');
+}
+function deleteNote(id){DB.set('sc_notes',DB.get('sc_notes').filter(n=>n.id!==id));renderNotes();updateHero();toast('Note deleted')}
+
+/* ── PROGRESS ── */
+let weekChartInst,subjectChartInst,radarChartInst;
+function updateProgress(){
+  const sessions=DB.get('sc_sessions');
+  const dayNames=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const wData=Array(7).fill(0);const wLabels=[];
+  for(let i=6;i>=0;i--){
+    const d=new Date();d.setDate(d.getDate()-i);
+    wLabels.push(dayNames[d.getDay()]);
+    const ds=d.toISOString().slice(0,10);
+    wData[6-i]=+(sessions.filter(s=>s.date===ds).reduce((a,s)=>a+(s.duration||0),0)/60).toFixed(2);
+  }
+  const wCtx=document.getElementById('weekChart').getContext('2d');
+  if(weekChartInst)weekChartInst.destroy();
+  const g1=wCtx.createLinearGradient(0,0,400,0);
+  g1.addColorStop(0,'rgba(126,200,245,0.7)');g1.addColorStop(1,'rgba(184,168,240,0.7)');
+  weekChartInst=new Chart(wCtx,{type:'bar',data:{labels:wLabels,datasets:[{data:wData,backgroundColor:g1,borderRadius:5,borderWidth:0}]},
+    options:{plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#7a97b5'},grid:{display:false}},
+      y:{ticks:{color:'#7a97b5',callback:v=>v+'h'},grid:{color:'rgba(100,150,200,0.1)'}}},responsive:true}});
+
+  const subjects={};
+  sessions.forEach(s=>{const k=s.subject.split('—')[0].trim().split(' ')[0];subjects[k]=(subjects[k]||0)+(s.duration||0)});
+  const sKeys=Object.keys(subjects),sVals=sKeys.map(k=>subjects[k]);
+  const colors=['rgba(126,200,245,0.75)','rgba(184,168,240,0.75)','rgba(240,168,203,0.75)','rgba(168,235,200,0.75)','rgba(245,200,126,0.75)'];
+  const sCtx=document.getElementById('subjectChart').getContext('2d');
+  if(subjectChartInst)subjectChartInst.destroy();
+  subjectChartInst=new Chart(sCtx,{type:'doughnut',data:{labels:sKeys.length?sKeys:['No data'],
+    datasets:[{data:sVals.length?sVals:[1],backgroundColor:sVals.length?colors.slice(0,sKeys.length):['rgba(200,220,240,0.5)'],borderWidth:0,hoverOffset:4}]},
+    options:{plugins:{legend:{position:'bottom',labels:{color:'#3d5a7a',boxWidth:10,font:{size:11}}}},responsive:true,cutout:'65%'}});
+
+  const pb=document.getElementById('progressBars');
+  const smap={'Physics':0,'Chemistry':0,'Mathematics':0,'Biology':0,'English':0};
+  sessions.forEach(s=>{const k=Object.keys(smap).find(sk=>s.subject.toLowerCase().includes(sk.toLowerCase()));if(k)smap[k]+=(s.duration||0)});
+  const maxM=Math.max(...Object.values(smap),1);
+  pb.innerHTML=Object.entries(smap).map(([k,v])=>{
+    const pct=Math.round((v/maxM)*100);
+    const hrs=v>=60?`${Math.floor(v/60)}h ${v%60}m`:`${v}m`;
+    return`<div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+        <span style="font-size:.8rem;color:var(--ts)">${k}</span>
+        <span style="font-size:.8rem;font-weight:600;background:var(--ir-text);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">${hrs||'0m'}</span>
+      </div>
+      <div class="prog-wrap"><div class="prog-fill" style="width:${pct}%"></div></div>
+    </div>`;
+  }).join('');
+
+  const totalMins=sessions.reduce((a,s)=>a+(s.duration||0),0);
+  const avgR=sessions.length?(sessions.reduce((a,s)=>a+s.rating,0)/sessions.length).toFixed(1):0;
+  document.getElementById('allTimeStats').innerHTML=`
+    <div class="stat"><div class="val">${Math.floor(totalMins/60)}h</div><div class="lbl">Total Hours</div></div>
+    <div class="stat"><div class="val">${sessions.length}</div><div class="lbl">Sessions</div></div>
+    <div class="stat"><div class="val">${avgR}★</div><div class="lbl">Avg Rating</div></div>
+    <div class="stat"><div class="val">${calcStreak(sessions)}</div><div class="lbl">Streak</div></div>`;
+
+  const rCtx=document.getElementById('radarChart').getContext('2d');
+  const rData=['Physics','Chemistry','Mathematics','Biology','English'].map(subj=>Math.min(100,Math.round(sessions.filter(s=>s.subject.toLowerCase().includes(subj.toLowerCase())).reduce((a,s)=>a+(s.duration||0),0)/6)));
+  if(radarChartInst)radarChartInst.destroy();
+  radarChartInst=new Chart(rCtx,{type:'radar',
+    data:{labels:['Physics','Chemistry','Maths','Biology','English'],
+    datasets:[{data:rData,backgroundColor:'rgba(184,168,240,0.15)',borderColor:'rgba(126,200,245,0.8)',
+      pointBackgroundColor:'rgba(184,168,240,0.9)',pointRadius:3,borderWidth:2}]},
+    options:{scales:{r:{grid:{color:'rgba(100,150,200,0.12)'},pointLabels:{color:'#3d5a7a',font:{size:10}},
+      ticks:{display:false},angleLines:{color:'rgba(100,150,200,0.12)'}}},
+      plugins:{legend:{display:false}},responsive:true}});
+  document.getElementById('studyReportSub').textContent=`Total: ${Math.floor(totalMins/60)}h · Sessions: ${sessions.length} · Avg: ${avgR}★`;
+}
+
+/* ── TASKS ── */
+let taskFilter='all';
+function addTask(){
+  const title=document.getElementById('t-title').value.trim();
+  if(!title){toast('Please enter a task title!',false);return}
+  const task={id:uid(),title,cat:document.getElementById('t-cat').value,
+    due:document.getElementById('t-due').value,pri:document.getElementById('t-pri').value,
+    notes:document.getElementById('t-notes').value.trim(),done:false,created:today()};
+  const tasks=DB.get('sc_tasks');tasks.unshift(task);DB.set('sc_tasks',tasks);
+  ['t-title','t-due','t-notes'].forEach(id=>document.getElementById(id).value='');
+  renderTasks();updateDashboard();updateAI();updateHero();toast('Task added!');
+}
+function filterTasks(f,el){
+  taskFilter=f;document.querySelectorAll('#taskFilters .tag').forEach(t=>t.classList.remove('on'));el.classList.add('on');renderTasks();
+}
+function renderTasks(){
+  let tasks=DB.get('sc_tasks');
+  if(taskFilter==='today')tasks=tasks.filter(t=>t.due===today());
+  else if(taskFilter==='pending')tasks=tasks.filter(t=>!t.done);
+  else if(taskFilter==='done')tasks=tasks.filter(t=>t.done);
+  const all=DB.get('sc_tasks');
+  const done=all.filter(t=>t.done).length;
+  const pct=all.length?Math.round(done/all.length*100):0;
+  document.getElementById('taskProgress').textContent=`${done} / ${all.length} completed`;
+  document.getElementById('taskPct').textContent=pct+'%';
+  document.getElementById('taskBar').style.width=pct+'%';
+  const tb=document.getElementById('taskTable');
+  if(!tasks.length){tb.innerHTML='<tr><td colspan="6" class="empty"><span>✅</span>No tasks here</td></tr>';return}
+  const pi={high:'🔴',med:'🟡',low:'🟢'};
+  tb.innerHTML=tasks.map(t=>`<tr class="${t.done?'task-done':''}">
+    <td style="${t.done?'':'font-weight:500;color:var(--tp)'}">${t.title}</td>
+    <td><span style="font-size:.7rem;background:rgba(255,255,255,0.6);color:var(--ts);padding:2px 8px;border-radius:99px;border:1px solid var(--bd)">${t.cat}</span></td>
+    <td style="white-space:nowrap;font-size:.77rem">${t.due||'—'}</td>
+    <td>${pi[t.pri]||'🟡'}</td>
+    <td><input type="checkbox" ${t.done?'checked':''} onchange="toggleTask('${t.id}')"/></td>
+    <td><button class="btn danger" onclick="deleteTask('${t.id}')">✕</button></td>
+  </tr>`).join('');
+}
+function toggleTask(id){
+  const tasks=DB.get('sc_tasks');const t=tasks.find(t=>t.id===id);
+  if(t){t.done=!t.done;DB.set('sc_tasks',tasks)}
+  renderTasks();updateDashboard();updateAI();updateHero();
+}
+function deleteTask(id){
+  DB.set('sc_tasks',DB.get('sc_tasks').filter(t=>t.id!==id));
+  renderTasks();updateDashboard();updateAI();updateHero();toast('Task removed');
+}
+
+/* ── WORKOUT ── */
+function addWorkout(){
+  const dur=parseInt(document.getElementById('w-dur').value);
+  if(!dur||dur<1){toast('Please enter duration!',false);return}
+  const workout={id:uid(),day:document.getElementById('w-day').value,type:document.getElementById('w-type').value,
+    details:document.getElementById('w-details').value.trim(),duration:dur,
+    intensity:document.getElementById('w-int').value,feel:document.getElementById('w-feel').value,date:today()};
+  const workouts=DB.get('sc_workouts');workouts.unshift(workout);DB.set('sc_workouts',workouts);
+  ['w-details','w-dur'].forEach(id=>document.getElementById(id).value='');
+  renderWorkouts();updateAI();toast('Workout saved! 💪');
+}
+function renderWorkouts(){
+  const workouts=DB.get('sc_workouts');
+  const todayIdx=new Date().getDay()===0?6:new Date().getDay()-1;
+  document.getElementById('workoutWeek').innerHTML=DAYS.map((day,i)=>{
+    const dw=workouts.filter(w=>w.day===day);
+    return`<div class="day-cell ${i===todayIdx?'today':''}">
+      <div class="dn">${day.slice(0,3)}</div>
+      <div class="dc">${dw.length?dw.map(w=>`<div>${w.type.split(' ')[0]}<br><span style="color:var(--tm)">${w.duration}m</span></div>`).join(''):'<span style="color:var(--tmm)">Rest</span>'}</div>
+    </div>`;
+  }).join('');
+  const tw=workouts.filter(w=>(new Date()-new Date(w.date))/864e5<=7);
+  const uDays=[...new Set(tw.map(w=>w.day))].length;
+  const tMins=tw.reduce((a,w)=>a+w.duration,0);
+  const eCal=tw.reduce((a,w)=>a+w.duration*(w.intensity==='High'?9:w.intensity==='Medium'?6:4),0);
+  document.getElementById('w-days').textContent=uDays;
+  document.getElementById('w-time').textContent=tMins>=60?`${Math.floor(tMins/60)}h ${tMins%60}m`:`${tMins}m`;
+  document.getElementById('w-sessions').textContent=tw.length;
+  document.getElementById('w-cal').textContent=eCal.toLocaleString();
+  document.getElementById('workoutLog').innerHTML=workouts.slice(0,8).map(w=>`
+    <div style="padding:7px 10px;background:rgba(255,255,255,0.5);border:1px solid var(--bd);border-radius:var(--r1);
+      display:flex;justify-content:space-between;align-items:center;backdrop-filter:blur(8px)">
+      <span>💪 <strong style="color:var(--tp)">${w.day}</strong> · ${w.type} · ${w.duration}m</span>
+      <button class="btn danger" onclick="deleteWorkout('${w.id}')">✕</button>
+    </div>`).join('')||'<div class="empty"><span>🏃</span>No workouts yet</div>';
+}
+function deleteWorkout(id){DB.set('sc_workouts',DB.get('sc_workouts').filter(w=>w.id!==id));renderWorkouts();updateAI();toast('Workout removed')}
+
+/* ── FOOD ── */
+function addMeal(){
+  const food=document.getElementById('f-food').value.trim();
+  if(!food){toast('Please describe your meal!',false);return}
+  const meal={id:uid(),day:document.getElementById('f-day').value,type:document.getElementById('f-type').value,
+    food,cal:parseInt(document.getElementById('f-cal').value)||0,
+    water:parseInt(document.getElementById('f-water').value)||0,
+    mood:document.getElementById('f-mood').value,date:today()};
+  const meals=DB.get('sc_meals');meals.unshift(meal);DB.set('sc_meals',meals);
+  ['f-food','f-cal','f-water'].forEach(id=>document.getElementById(id).value='');
+  renderMeals();updateAI();toast('Meal logged! 🥗');
+}
+function renderMeals(){
+  const meals=DB.get('sc_meals');
+  const todayIdx=new Date().getDay()===0?6:new Date().getDay()-1;
+  document.getElementById('foodWeek').innerHTML=DAYS.map((day,i)=>{
+    const dm=meals.filter(m=>m.day===day);
+    const grp={Breakfast:[],Lunch:[],Dinner:[],Snack:[]};
+    dm.forEach(m=>grp[m.type]?.push(m.food.slice(0,10)));
+    return`<div class="day-cell ${i===todayIdx?'today':''}">
+      <div class="dn">${day.slice(0,3)}</div>
+      <div class="dc">${dm.length?Object.entries(grp).filter(([,v])=>v.length).map(([k,v])=>`<div><span style="color:var(--tm);font-size:.6rem">${k[0]}:</span> ${v[0]||''}</div>`).join(''):'<span style="color:var(--tmm)">—</span>'}</div>
+    </div>`;
+  }).join('');
+  const tw=meals.filter(m=>(new Date()-new Date(m.date))/864e5<=7);
+  const tCal=tw.reduce((a,m)=>a+m.cal,0);
+  const tWater=tw.reduce((a,m)=>a+m.water,0);
+  const days=[...new Set(tw.map(m=>m.day))].length||1;
+  document.getElementById('f-totalcal').textContent=tCal.toLocaleString();
+  document.getElementById('f-avgcal').textContent=Math.round(tCal/days).toLocaleString();
+  document.getElementById('f-totalwater').textContent=tWater;
+  document.getElementById('f-meals').textContent=meals.length;
+  document.getElementById('mealLog').innerHTML=meals.slice(0,8).map(m=>`
+    <div style="padding:7px 10px;background:rgba(255,255,255,0.5);border:1px solid var(--bd);border-radius:var(--r1);
+      display:flex;justify-content:space-between;align-items:center;backdrop-filter:blur(8px)">
+      <span>🍽️ <strong style="color:var(--tp)">${m.day} ${m.type}</strong> · ${m.food.slice(0,28)}${m.food.length>28?'…':''} ${m.cal?`· ${m.cal}cal`:''}</span>
+      <button class="btn danger" onclick="deleteMeal('${m.id}')">✕</button>
+    </div>`).join('')||'<div class="empty"><span>🥗</span>No meals yet</div>';
+}
+function deleteMeal(id){DB.set('sc_meals',DB.get('sc_meals').filter(m=>m.id!==id));renderMeals();updateAI();toast('Meal removed')}
+
+/* ── AI ── */
+function updateAI(){
+  const sessions=DB.get('sc_sessions');
+  const tasks=DB.get('sc_tasks');
+  const workouts=DB.get('sc_workouts');
+  const meals=DB.get('sc_meals');
+  const totalMins=sessions.reduce((a,s)=>a+(s.duration||0),0);
+  const done=tasks.filter(t=>t.done).length;
+  const pct=tasks.length?Math.round(done/tasks.length*100):0;
+  const streak=calcStreak(sessions);
+  document.getElementById('aiInsights').innerHTML=[
+    {tag:'📈 Performance',text:`Logged <strong>${sessions.length} sessions</strong> — <strong>${Math.floor(totalMins/60)}h ${totalMins%60}m</strong> total. ${sessions.length>5?'Great consistency! Keep the momentum.':'Log more sessions for deeper insights.'}`},
+    {tag:'✅ Task Discipline',text:`Completion rate: <strong>${pct}%</strong> (${done}/${tasks.length}). ${pct>=80?'Outstanding!':pct>=50?'Good — push for 80%+.':'Focus on high-priority tasks first.'}`},
+    {tag:'💪 Workout',text:`<strong>${workouts.length} workout${workouts.length!==1?'s':''}</strong> logged. ${workouts.length>=5?'Excellent — exercise boosts retention!':workouts.length>0?'Good start. Aim for 4–5 sessions/week.':'No workouts yet. Even 20 min boosts focus by 30%.'}`},
+    {tag:'🔥 Streak',text:`Current streak: <strong>${streak} day${streak!==1?'s':''}</strong>. ${streak>=7?'Outstanding consistency!':streak>=3?'Building momentum. Keep it!':'Log daily to build a powerful streak.'}`},
+    {tag:'🥗 Nutrition',text:`${meals.length} meal${meals.length!==1?'s':''} tracked. ${meals.length>=14?'Excellent food tracking!':meals.length>0?'Log every meal for full insights.':'No meals logged. Nutrition directly impacts performance.'}`}
+  ].map(i=>`<div class="ai-strip"><span class="atag">${i.tag}</span><p>${i.text}</p></div>`).join('');
+
+  const tw=workouts.filter(w=>(new Date()-new Date(w.date))/864e5<=7);
+  const row=s=>`<div style="padding:7px 10px;background:rgba(255,255,255,0.5);border-radius:var(--r1);border:1px solid var(--bd)">${s}</div>`;
+  document.getElementById('fitSummary').innerHTML=tw.length?[
+    row(`Active days: <strong style="color:var(--ac1)">${[...new Set(tw.map(w=>w.day))].length}</strong>`),
+    row(`Workout time: <strong style="color:var(--ac1)">${tw.reduce((a,w)=>a+w.duration,0)} mins</strong>`),
+    row(`Top activity: <strong style="color:var(--ac1)">${tw[0]?.type||'—'}</strong>`)
+  ].join(''):'<div class="empty"><span>🏃</span>No workouts this week</div>';
+
+  const tm=meals.filter(m=>(new Date()-new Date(m.date))/864e5<=7);
+  const tCal=tm.reduce((a,m)=>a+m.cal,0),tW=tm.reduce((a,m)=>a+m.water,0);
+  document.getElementById('foodSummary').innerHTML=tm.length?[
+    row(`Weekly calories: <strong style="color:var(--ac2)">${tCal.toLocaleString()}</strong>`),
+    row(`Water intake: <strong style="color:var(--ac2)">${tW} glasses</strong>`),
+    row(`Meals logged: <strong style="color:var(--ac2)">${tm.length}</strong>`)
+  ].join(''):'<div class="empty"><span>🥗</span>No meals this week</div>';
+
+  const warns=[];
+  ['Physics','Chemistry','Mathematics','Biology'].forEach(subj=>{
+    if(!sessions.find(s=>s.subject.toLowerCase().includes(subj.toLowerCase()))&&sessions.length>3)
+      warns.push(`⚠️ <strong>${subj}</strong> hasn't been studied yet.`);
+  });
+  if(tasks.filter(t=>!t.done&&t.pri==='high').length>0)
+    warns.push(`⚠️ <strong>${tasks.filter(t=>!t.done&&t.pri==='high').length} high-priority task(s)</strong> pending. Address them today.`);
+  if(!workouts.filter(w=>(new Date()-new Date(w.date))/864e5<=7).length&&sessions.length>0)
+    warns.push('⚠️ No workouts this week. Physical activity significantly boosts memory and focus.');
+  document.getElementById('warnings').innerHTML=warns.length
+    ?warns.map(w=>`<div class="warn-strip">${w}</div>`).join('')
+    :`<div style="padding:10px 14px;background:rgba(200,240,220,0.3);border:1px solid rgba(100,200,150,0.3);border-radius:var(--r2);font-size:.82rem;color:#2a7a5a">✅ No warnings right now. You're doing great!</div>`;
+
+  document.getElementById('quoteText').textContent=quotes[Math.floor(Date.now()/86400000)%quotes.length];
+  document.getElementById('streakMsg').textContent=streak>0?`✦ You're on a ${streak}-day streak. Don't break the chain!`:'Start your streak today. Log your first session!';
+}
+
+/* ── INIT ── */
+function init(){
+  document.querySelectorAll('input[type=date]').forEach(el=>{if(!el.value)el.value=today()});
+  const ti=new Date().getDay()===0?6:new Date().getDay()-1;
+  document.getElementById('w-day').selectedIndex=ti;
+  document.getElementById('f-day').selectedIndex=ti;
+  renderSessions();renderNotes();renderTasks();renderWorkouts();renderMeals();renderGoals();
+  updateDashboard();updateProgress();updateAI();updateHero();
+  const io=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        document.querySelectorAll('nav a').forEach(a=>a.classList.remove('active'));
+        const link=document.querySelector(`nav a[href="#${e.target.id}"]`);
+        if(link)link.classList.add('active');
+      }
+    });
+  },{threshold:.25});
+  document.querySelectorAll('section').forEach(s=>io.observe(s));
+}
+document.addEventListener('DOMContentLoaded',init);
+</script>
+</body>
+</html>
